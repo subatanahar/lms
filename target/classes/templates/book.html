@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:sec="http://www.w3.org/1999/xhtml"
+      layout:decorate="~{layout}" lang="">
+<head>
+    <title>Books</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <!-- Add Modal -->
+    <div class="modal fade" id="addBookModal" tabindex="-1" aria-labelledby="addBookModalLabel" aria-hidden="true">
+        <div class="modal-dialog  modal-lg">
+            <div class="modal-content">
+                <div class="modal-header custom-modal-header">
+                    <h5 class="modal-title" id="addBookModalLabel">Add New Book</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+
+                    <form id="BookForm" th:action="@{/add/book}" th:object="${books}" method="post">
+                        <!-- Book Fields -->
+                            <h4 class="mt-4">Add Book</h4>
+                            <div class="mb-3">
+                                <label>Title:</label>
+                                <input type="text" class="form-control" th:field="*{title}" placeholder="Enter book title" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label>Author:</label>
+                                <textarea class="form-control" th:field="*{authors}" placeholder="Enter each author"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label>ISBN:</label>
+                                <input type="text" class="form-control" th:field="*{isbn}" placeholder="Enter ISBN number" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label>Copies:</label>
+                                <input type="number" class="form-control" th:field="*{noOfCopy}" placeholder="Enter number of copies" required>
+                            </div>
+
+                            <button type="submit" class="btn btn-success">Add Book</button>
+
+                            <!-- Error Display -->
+                            <div class="mt-2">
+                                <p th:if="${error}" style="color: red;">[[${error}]]</p>
+                            </div>
+                        </form>
+
+                        <!-- Buttons -->
+                        <div class="modal-footer bg-lime-light">
+                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+                            <button type="submit"  class="btn btn-primary">Save</button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Book Modal -->
+    <div class="modal fade" id="updateBookModal" tabindex="-1" aria-labelledby="updateBookModalLabel" aria-hidden="true"
+         th:classappend="${showUpdateModal} ? 'show d-block' : ''"
+         th:style="${showUpdateModal} ? 'display: block;' : ''">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header custom-modal-header">
+                    <h5 class="modal-title" id="updateBookModalLabel">Update Book</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form th:action="@{/updateBook/{id}(id=${books.id})}" th:object="${books}" method="post">
+                        <input type="hidden" th:field="*{id}"/>
+
+                        <!-- Book Fields -->
+                        <div class="mb-3">
+                            <label for="upTitle">Title:</label>
+                            <input type="text" class="form-control" id="upTitle" th:field="*{title}" placeholder="Enter book title" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="upAuthors">Author:</label>
+                            <textarea class="form-control" id="upAuthors" th:field="*{authors}" placeholder="Enter each author" required></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="upIsbn">ISBN:</label>
+                            <input type="text" class="form-control" id="upIsbn" th:field="*{isbn}" placeholder="Enter ISBN number" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="upNoOfCopy">Copies:</label>
+                            <input type="number" class="form-control" id="upNoOfCopy" th:field="*{noOfCopy}" placeholder="Enter number of copies" min="1" required>
+                        </div>
+
+                        <!-- Error Display -->
+                        <div class="mt-2">
+                            <p th:if="${error}" style="color: red;">[[${error}]]</p>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+                            <button type="submit" class="btn btn-primary">Update</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- data table -->
+    <div class="container" style="margin-top: 50px">
+        <div class="container-fluid px-4">
+
+
+            <!-- start filter table-->
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <select id="projectFilter" class="form-control"  onchange="applyProjectFilter()">
+                        <option value="">All Books</option>
+                        <option th:each="book : ${bookList}"
+                                th:value="${book.title}"
+                                th:text="${book.title}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+
+                </div>
+                <div class="col-md-4">
+                    <div class="col-auto" style="margin-left: 230px"  sec:authorize="hasRole('ADMIN')">
+                            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addBookModal">
+                                <i class="fas fa-plus"></i> Add
+                            </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- end filter table-->
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-table me-1"></i>
+                    Books
+                </div>
+                <div class="card-body">
+                    <table id="datatablesSimple" class="table table-striped">
+                        <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>ISBN</th>
+                            <th>Author</th>
+                            <th>Copies</th>
+                            <th sec:authorize="hasRole('ADMIN')">CreatedBy</th>
+                            <th sec:authorize="hasRole('ADMIN')">CreatedAt</th>
+                            <th sec:authorize="hasRole('ADMIN')">UpdatedBy</th>
+                            <th sec:authorize="hasRole('ADMIN')">UpdatedAt</th>
+                            <th  sec:authorize="hasRole('ADMIN')">Actions</th>
+                        </tr>
+                        </thead>
+                        <tfoot>
+                        <tr>
+                            <th>Title</th>
+                            <th>ISBN</th>
+                            <th>Author</th>
+                            <th>Copies</th>
+                            <th sec:authorize="hasRole('ADMIN')">Created By</th>
+                            <th sec:authorize="hasRole('ADMIN')">Created At</th>
+                            <th sec:authorize="hasRole('ADMIN')">Updated By</th>
+                            <th sec:authorize="hasRole('ADMIN')">Updated At</th>
+                            <th  sec:authorize="hasRole('ADMIN')">Actions</th>
+                        </tr>
+                        </tfoot>
+                        <tbody>
+                        <tr th:each="books : ${bookList}">
+                            <td th:text="${books.title}"></td>
+                            <td th:text="${books.isbn}"></td>
+                            <td th:text="${books.authors}"></td>
+                            <td th:text="${books.noOfCopy}"></td>
+                            <td sec:authorize="hasRole('ADMIN')" th:text="${books.createdBy}"></td>
+                            <td sec:authorize="hasRole('ADMIN')" th:text="${books.createdAt}"></td>
+                            <td sec:authorize="hasRole('ADMIN')" th:text="${books.updatedBy}"></td>
+                            <td sec:authorize="hasRole('ADMIN')" th:text="${books.updatedAt}"></td>
+                            <td  sec:authorize="hasRole('ADMIN')">
+                                <a th:href="@{/editBook/{id}(id=${books.id})}" class="btn btn-primary">Edit</a>
+                                <form th:action="@{/deleteBook/{id}(id=${books.id})}" method="post" style="display:inline;">
+                                    <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this book?');">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.getElementById('saveClient').addEventListener('click', function() {
+        // Save button click handler - you can add your save logic here later
+        console.log('Save button clicked');
+    });
+</script>
+
+
+</body>
+</html>

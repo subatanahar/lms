@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" lang="">
+<head>
+    <title>Books</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#issueBookModal">
+        <i class="fas fa-book"></i> Issue Book
+    </button>
+
+    <!-- ================= Issue Book Modal ================= -->
+    <div class="modal fade" id="issueBookModal" tabindex="-1" aria-labelledby="issueBookModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header custom-modal-header">
+                    <h5 class="modal-title" id="issueBookModalLabel">Issue Book</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form th:action="@{/issueBook}" th:object="${issueBook}" method="post">
+
+                        <div class="mb-3">
+                            <label>Book:</label>
+                        <select id="book" name="bookId" class="form-select" required>
+                            <option value="">Select Book</option>
+                            <option th:each="b : ${books}" th:value="${b.id}" th:text="${b.title}"></option>
+                        </select>
+                        </div>
+                        <div class="mb-3">
+                            <label>Member:</label>
+                        <select id="member" name="memberId" class="form-select" required>
+                            <option value="">Select Member</option>
+                            <option th:each="m : ${members}" th:value="${m.id}" th:text="${m.name}"></option>
+                        </select>
+                        </div>
+                        <!-- Due Date -->
+                        <div class="mb-3">
+                            <label for="dueDate">Due Date:</label>
+                            <input type="date" id="dueDate" class="form-control" th:field="*{dueDate}" required>
+                        </div>
+
+                        <div class="modal-footer bg-lime-light">
+                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+                            <button type="submit" class="btn btn-success">Issue Book</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+            <!-- ================= Issued Books Table ================= -->
+            <div class="card mb-4 mt-4">
+                <div class="card-header">
+                    <i class="fas fa-book-reader me-1"></i>
+                    Issued Books
+                </div>
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                        <tr>
+                            <th>Book</th>
+                            <th>Member</th>
+                            <th>Issue Date</th>
+                            <th>Due Date</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="issue : ${issuedBooks}">
+                            <td th:text="${issue.books.title}"></td>
+                            <td th:text="${issue.members.name}"></td>
+                            <td th:text="${#temporals.format(issue.issueDate, 'dd-MM-yyyy')}"></td>
+                            <td th:text="${#temporals.format(issue.dueDate, 'dd-MM-yyyy')}"></td>
+                            <td>
+                                <form th:action="@{/return_book/return/{id}(id=${issue.id})}" method="post">
+                                    <button type="submit" class="btn-return">Return Book</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" lang="">
+<head>
+    <title>Report</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <!-- data table -->
+    <div class="container" style="margin-top: 50px">
+        <div class="container-fluid px-4">
+
+
+            <!-- start filter table-->
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <select id="projectFilter" class="form-control"  onchange="applyProjectFilter()">
+                        <option value="">All Books</option>
+                        <option th:each="book : ${books}"
+                                th:value="${book.title}"
+                                th:text="${book.title}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <select id="memberFilter" class="form-control"  onchange="applyMemberFilter()">
+                        <option value="">All Members </option>
+                        <option th:each="m : ${members}"
+                                th:value="${m.name}"
+                                th:text="${m.name}">
+                        </option>
+                    </select>
+                </div>
+
+            </div>
+        </div>
+
+            <!-- end filter table-->
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-table me-1"></i>
+                    All Reporst
+                </div>
+                <div class="card-body">
+                    <table id="datatablesSimple" class="table table-striped">
+                        <thead>
+                        <tr>
+                            <th>Book</th>
+                            <th>Member</th>
+                            <th>Issue Date</th>
+                            <th>Due Date</th>
+                            <th>Return Date</th>
+                            <th>Fine</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tfoot>
+                        <tr>
+                            <th>Book</th>
+                            <th>Member</th>
+                            <th>Issue Date</th>
+                            <th>Due Date</th>
+                            <th>Return Date</th>
+                            <th>Fine</th>
+                            <th>Actions</th>
+                        </tr>
+                        </tfoot>
+                        <tbody>
+                        <tr th:each="report : ${reports}">
+                            <td th:text="${report.books.title}"></td>
+                            <td th:text="${report.members.name}"></td>
+                            <td th:text="${report.issueDate}"></td>
+                            <td th:text="${report.dueDate}"></td>
+                            <td th:text="${report.returnDate}"></td>
+                            <td th:text="${report.fine}"></td>
+                            <td>
+                                <form th:action="@{/deleteReport/{id}(id=${report.id})}" method="post" style="display:inline;">
+                                    <button type="submit" class="btn btn-delete"onclick="return confirm('Are you sure you want to delete');">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.getElementById('saveClient').addEventListener('click', function() {
+        // Save button click handler - you can add your save logic here later
+        console.log('Save button clicked');
+    });
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Dashboard</title>
+    <script src="https://code.highcharts.com/highcharts.js"></script>
+    <script src="https://code.highcharts.com/modules/exporting.js"></script>
+
+   </head>
+<body onload="renderLast7DaysBarChartFromHiddenInputs()" >
+<div layout:fragment="content">
+      <!--main-->
+
+    <main>
+        <div th:if="${successMessage}"
+             id="loginAlert"
+             class="alert alert-success px-4 py-2"
+             role="alert"
+             style="font-size: 1em;">
+            ✅ <strong th:text="${successMessage}"></strong>
+        </div>
+        <div class="container-fluid px-4">
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active" style="margin-top: 5px;color: black">Dashboard</li>
+            </ol>
+            <div class="row">
+                <div class="col-xl-4 col-md-4 col-sm-12">
+                    <div  style="font-weight: bold" class="card bg-lime mb-4">
+                        <div class="card-body">
+                            Today's IssueBooks: <span th:text="${todayIssuedBook}"></span>
+                        </div>
+                        <div class="card-footer d-flex align-items-center justify-content-between">
+                            <a class="small text-white stretched-link" href="issueBook">View Details</a>
+                            <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-4 col-md-4 col-sm-12">
+                    <div style="font-weight: bold" class="card bg-lime mb-4">
+                        <div class="card-body">
+                            Total Books: <span th:text="${totalBook}"> </span>
+                        </div>
+                        <div class="card-footer d-flex align-items-center justify-content-between">
+                            <a class="small text-white stretched-link" href="books">View Details</a>
+                            <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-4 col-md-4 col-sm-12">
+                    <div  style="font-weight: bold" class="card bg-lime mb-4">
+                        <div class="card-body">
+                            Total Members: <span th:text="${totalMember}"></span>
+                        </div>
+                        <div class="card-footer d-flex align-items-center justify-content-between">
+                            <a class="small text-white stretched-link" href="members">View Details</a>
+                            <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Filter Bar Chart Section -->
+            <div class="row">
+                <div class="col-xl-6">
+                    <select id="bookSelectBarChart" class="form-select mb-3" onchange="loadLast7DaysFineByBook()">
+                        <option value="">Select a Book</option>
+                        <option th:each="b : ${books}" th:value="${b.id}" th:text="${b.title}"></option>
+                    </select>
+                </div>
+            </div>
+            <div class="row">
+                <!--Bar Chart Section -->
+                <div class="col-xl-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-chart-bar me-1"></i>
+
+                        </div>
+                        <div class="card-body">
+                            <input type="hidden" id="labelsData" th:value="${last7DaysLabelsString}" />
+                            <input type="hidden" id="fineData" th:value="${last7DaysFineString}" />
+                            <canvas id="last7DaysBarChart" width="100%" height="40"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+<script>
+    document.getElementById('saveClient').addEventListener('click', function() {
+        // Save button click handler - you can add your save logic here later
+        console.log('Save button clicked');
+    });
+</script>
+
+<!-- Chart.js Script -->
+
+<script th:if="${successMessage}">
+
+</script>
+
+</body>
+</html>
